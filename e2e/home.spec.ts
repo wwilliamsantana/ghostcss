@@ -1,3 +1,4 @@
+import { exercises } from "../src/features/challenges/catalog";
 import { expect, test } from "@playwright/test";
 test("layout, menu, soluções e avanço", async ({ page }) => {
   await page.setViewportSize({width:1440,height:810});
@@ -37,4 +38,22 @@ test("atualiza o preview durante a edição, inclusive com borda e padding", asy
   await editor.fill(".square { width: 90px; height: 40px; background: blue; }");
   await expect(shape).toHaveCSS("width", "90px");
   await expect(shape).toHaveCSS("background-color", "rgb(0, 0, 255)");
+});
+
+test("valida a geometria e as soluções de referência do catálogo", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.getByRole("textbox", { name: "Editor CSS" });
+  const verify = page.getByRole("button", { name: "Verificar" });
+  const square = exercises[0];
+  for (const change of ["width: 118px", "height: 125px", "background: red", "border-radius: 20px", "margin-left: 12px", "opacity: 0"]) {
+    await editor.fill(square.solutionCss.replace("}", change + "; }"));
+    await verify.click();
+    await expect(page.getByRole("status")).toContainText("Confira");
+    await expect(page.getByRole("heading")).toContainText(square.title);
+  }
+  for (const exercise of exercises) {
+    await editor.fill(exercise.solutionCss);
+    await verify.click();
+  }
+  await expect(page.getByRole("status")).toContainText("concluiu");
 });

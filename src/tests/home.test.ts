@@ -1,7 +1,19 @@
 import { expect, test } from "vitest";
-import { exercises, starter } from "../features/exercises";
-test("oferece dois exercícios com classes e dimensões distintas", () => {
-  expect(exercises).toHaveLength(2);
-  expect(starter(exercises[0])).toBe(".square {\n  \n}");
-  expect(exercises[1].width).toBeGreaterThan(exercises[1].height);
+import { exercises } from "../features/challenges/catalog";
+import { catalogSchema } from "../features/challenges/schema";
+
+test("publica os dois exercícios com o contrato do piloto", () => {
+  expect(exercises.map(item => item.id)).toEqual(["square", "rectangle"]);
+  expect(exercises[0]).toMatchObject({
+    html: '<div class="square"></div>', starterCss: ".square {\n  \n}",
+    width: 120, height: 120, color: "#8B5CF6",
+    validation: { strategy: "geometry", tolerance: 1 },
+  });
+});
+
+test.each([
+  { id: "rectangle" }, { order: 3 }, { solutionCss: " " }, { width: 0 },
+  { viewport: { width: -1, height: 100 } }, { validation: { strategy: "visual" } },
+])("rejeita entrada inválida %j", patch => {
+  expect(catalogSchema.safeParse([{ ...exercises[0], ...patch }, exercises[1]]).success).toBe(false);
 });

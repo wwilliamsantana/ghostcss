@@ -1,15 +1,16 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { exercises, matches, renderCode, starter } from "../features/exercises";
+import { exercises } from "../features/challenges/catalog";
+import { matches, renderCode } from "../features/validation/geometry";
 const Editor = dynamic(() => import("../components/Editor"), { ssr: false });
 
 export default function Home() {
   const [level, setLevel] = useState(0);
   const [unlocked, unlock] = useState(false);
   const ex = exercises[level];
-  const drafts = useRef(exercises.map(starter));
-  const [code, edit] = useState<string>(() => starter(exercises[0]));
+  const drafts = useRef(exercises.map(item => item.starterCss));
+  const [code, edit] = useState<string>(() => exercises[0].starterCss);
   const [revision, resetEditor] = useState(0);
   const [message, feedback] = useState("");
   const [open, menu] = useState(false);
@@ -45,17 +46,16 @@ export default function Home() {
     else feedback("Parabéns! Você concluiu os dois exercícios.");
   }
   const title = "0" + (level + 1) + " · " + ex.title;
-  const source = '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>html,body{margin:0;height:100%;overflow:hidden}body{display:grid;place-items:center}</style><style id="user-style"></style><div class="' + ex.selector.slice(1) + '"></div>';
+  const source = '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>html,body{margin:0;height:100%;overflow:hidden}body{display:grid;place-items:center}</style><style id="user-style"></style>' + ex.html;
   return <main><header><div ref={nav} className="nav" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
     onPointerEnter={e => { clearTimeout(timer.current); if (e.pointerType === "mouse") menu(true); }}
     onPointerLeave={e => { if (e.pointerType === "mouse" && !pinned.current) timer.current = setTimeout(close, 180); }}>
     <button ref={trigger} className="hamb" aria-label="Menu de desafios" aria-expanded={open} aria-controls="levels" onClick={() => { if (pinned.current) close(); else { pinned.current = true; menu(true); } }}>☰</button>
-    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.selector} aria-current={level === i ? "step" : undefined} disabled={i === 1 && !unlocked} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
-    <button onClick={() => { feedback("Dica: defina width, height e background na classe " + ex.selector + "."); close(); trigger.current?.focus(); }}>Mostrar dica</button>
-    <button onClick={() => { if (code === starter(ex) || confirm("Restaurar o CSS inicial deste exercício?")) { edit(starter(ex)); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Esc fecha o menu.</small></nav></div>
-    <h1>{title}</h1><span className="count">{level+1} / 2</span><progress aria-label="Posição na trilha" value={level+1} max="2"/><button className="verify" onClick={verify}>Verificar</button></header>
-    <div className="split"><section><div className="bar"><code>style.css</code><span>{ex.width} × {ex.height} px</span><span><i style={{background:ex.color}}/>{ex.color}</span></div>
+    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i === 1 && !unlocked} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
+    <button onClick={() => { feedback(ex.hints[0]); close(); trigger.current?.focus(); }}>Mostrar dica</button>
+    <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { edit(ex.starterCss); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Esc fecha o menu.</small></nav></div>
+    <h1>{title}</h1><span className="count">{level+1} / {exercises.length}</span><progress aria-label="Posição na trilha" value={level+1} max={exercises.length}/><button className="verify" onClick={verify}>Verificar</button></header>
+    <div className="split"><section><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
     <Editor key={level+"-"+revision} initial={code} edit={edit}/></section>
-    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><div className="stage"><iframe key={level} title="Resultado do CSS" sandbox="allow-same-origin" srcDoc={source} ref={frame} onLoad={() => { const d=frame.current?.contentDocument; if(d) renderCode(d,ex,code); }}/><div className="target" style={{width:ex.width,height:ex.height}}/></div><output aria-live="polite">{message}</output></div></section></div></main>;
+    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><div className="stage" style={ex.viewport}><iframe key={level} title="Resultado do CSS" sandbox="allow-same-origin" srcDoc={source} ref={frame} onLoad={() => { const d=frame.current?.contentDocument; if(d) renderCode(d,ex,code); }}/><div className="target" style={{width:ex.width,height:ex.height}}/></div><output aria-live="polite">{message}</output></div></section></div></main>;
 }
-

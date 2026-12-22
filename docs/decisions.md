@@ -4,3 +4,4 @@ GHOST-001 usa App Router, TypeScript estrito, Tailwind e testes locais. O lockfi
 
 A página de bootstrap é estática. Seguindo a orientação da skill animate, o movimento será avaliado em função da interação, começando pelo menu em GHOST-002.
 O piloto usa dois exercícios, um viewport lógico de 240 × 160 e comparação geométrica local com tolerância de 1 px. O iframe recebe somente regras do seletor do exercício. Rascunhos e desbloqueio duram a sessão da página.
+GHOST-003 centraliza os dois desafios em src/features/challenges. O schema Zod valida cada publicação. O piloto gera HTML, solução e especificações a partir dos parâmetros das duas formas. A geometria usa a tolerância do desafio em CSS px.

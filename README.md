@@ -8,3 +8,4 @@ Execute `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` para v
 
 A imagem aprovada está em [docs/design/reference.webp](docs/design/reference.webp). Consulte [as decisões](docs/decisions.md) e [o backlog](docs/backlog.md).
 O piloto inclui Quadrado básico e Retângulo. Edite a classe indicada, compare com o alvo e use Verificar. O menu permite revisar exercícios desbloqueados.
+O catálogo está em src/features/challenges/catalog.ts. Seus testes verificam o contrato de publicação e executam as soluções de referência no navegador.
