@@ -6,16 +6,16 @@ export type Exercise = typeof exercises[number];
 export const starter = (exercise: Exercise) => exercise.selector + " {\n  \n}";
 
 // Reconstrói somente regras da forma e propriedades locais dos dois exercícios.
-export function renderCode(doc: Document, exercise: Exercise, code: string) {
+export function renderCode(doc: Document, exercise: Exercise, code: string, verify = false) {
   const sheet = new CSSStyleSheet();
   const clean = code.replace(/\/\*[\s\S]*?\*\//g, "");
   if (clean.length > 20000 || /[@\\]|url\s*\(|image-set\s*\(/i.test(clean)) return false;
   sheet.replaceSync(clean);
   let css = "";
-  const allowed = /^(width|height|inline-size|block-size|background(-[a-z-]+)?|border(-radius)?|margin(-left|-right|-top|-bottom)?|transform|opacity|display|visibility|box-sizing)$/;
+  const allowed = /^(width|height|inline-size|block-size|background(-[a-z-]+)?|padding(-left|-right|-top|-bottom)?|border(-radius)?|margin(-left|-right|-top|-bottom)?|transform|opacity|display|visibility|box-sizing)$/;
   for (const rule of sheet.cssRules) {
     if (!(rule instanceof CSSStyleRule) || rule.selectorText !== exercise.selector || rule.cssRules.length) return false;
-    for (const property of rule.style) if (!allowed.test(property)) return false;
+    if (verify && Array.from(rule.style).some(property => !allowed.test(property))) return false;
     css += rule.cssText;
   }
   const style = doc.getElementById("user-style");

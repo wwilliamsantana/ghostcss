@@ -39,7 +39,7 @@ export default function Home() {
   function verify() {
     const doc = frame.current?.contentDocument;
     if (!doc?.getElementById("user-style")) return feedback("O preview está carregando.");
-    if (!renderCode(doc, ex, code)) return feedback("Use o seletor fornecido e propriedades locais de tamanho, cor e forma.");
+    if (!renderCode(doc, ex, code, true)) return feedback("Use o seletor fornecido e propriedades locais de tamanho, cor e forma.");
     if (!matches(doc, ex)) return feedback("Confira as dimensões, a cor e a posição em relação ao alvo.");
     if (!level) { unlock(true); select(1); feedback("Quadrado concluído. Agora crie o retângulo."); }
     else feedback("Parabéns! Você concluiu os dois exercícios.");

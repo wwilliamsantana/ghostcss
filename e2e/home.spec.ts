@@ -25,3 +25,16 @@ test("layout, menu, soluções e avanço", async ({ page }) => {
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
   expect(await page.locator("section").last().evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(300);
 });
+
+test("atualiza o preview durante a edição, inclusive com borda e padding", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.getByRole("textbox", { name: "Editor CSS" });
+  await editor.fill(".square { width: 72px; height: 40px; background: coral; padding: 3px; border: 2px solid white; }");
+  const shape = page.frameLocator("iframe").locator(".square");
+  await expect(shape).toHaveCSS("width", "72px");
+  await expect(shape).toHaveCSS("background-color", "rgb(255, 127, 80)");
+  await expect(shape).toHaveCSS("border-top-width", "2px");
+  await editor.fill(".square { width: 90px; height: 40px; background: blue; }");
+  await expect(shape).toHaveCSS("width", "90px");
+  await expect(shape).toHaveCSS("background-color", "rgb(0, 0, 255)");
+});
