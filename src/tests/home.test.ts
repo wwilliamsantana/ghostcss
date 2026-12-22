@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
-import Home from "../app/page";
-test("apresenta o nome do projeto", () => {
-  expect(renderToStaticMarkup(Home())).toContain("<h1>GhostCSS</h1>");
+import { exercises, starter } from "../features/exercises";
+test("oferece dois exercícios com classes e dimensões distintas", () => {
+  expect(exercises).toHaveLength(2);
+  expect(starter(exercises[0])).toBe(".square {\n  \n}");
+  expect(exercises[1].width).toBeGreaterThan(exercises[1].height);
 });

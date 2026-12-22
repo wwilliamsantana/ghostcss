@@ -1,5 +1,27 @@
 import { expect, test } from "@playwright/test";
-test("abre a página inicial", async ({ page }) => {
+test("layout, menu, soluções e avanço", async ({ page }) => {
+  await page.setViewportSize({width:1440,height:810});
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "GhostCSS" })).toBeVisible();
+  const editor = page.getByRole("textbox",{name:"Editor CSS"});
+  await expect(editor).toBeVisible();
+  expect(await page.locator("section").evaluateAll(nodes => nodes.map(n=>n.clientWidth))).toEqual([720,719]);
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBe(810);
+  await page.screenshot({path:"test-results/ghostcss-desktop.png"});
+  const menu = page.getByRole("button",{name:"Menu de desafios"});
+  await menu.hover();
+  await expect(page.getByRole("button",{name:"02 · Retângulo"})).toBeDisabled();
+  await page.mouse.move(650,350);
+  await expect(menu).toHaveAttribute("aria-expanded","false");
+  await menu.focus(); await page.keyboard.press("Enter"); await page.keyboard.press("Tab");
+  await expect(page.getByRole("button",{name:"01 · Quadrado básico"})).toBeFocused();
+  await page.keyboard.press("Escape"); await expect(menu).toBeFocused();
+  const verify = page.getByRole("button",{name:"Verificar"});
+  await verify.click(); await expect(page.getByRole("status")).toContainText("Confira");
+  await editor.fill(".square {width:120px;height:120px;background-color:#8b5cf6}");
+  await verify.click(); await expect(page.getByRole("heading")).toHaveText("02 · Retângulo");
+  await editor.fill(".rectangle {width:180px;height:96px;background:#38bdf8}");
+  await verify.click(); await expect(page.getByRole("status")).toContainText("concluiu");
+  await page.setViewportSize({width:375,height:667});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+  expect(await page.locator("section").last().evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(300);
 });
