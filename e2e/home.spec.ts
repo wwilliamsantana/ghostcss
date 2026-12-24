@@ -57,3 +57,23 @@ test("valida a geometria e as soluções de referência do catálogo", async ({ 
   }
   await expect(page.getByRole("status")).toContainText("concluiu");
 });
+
+test("edita, realça CSS, desfaz, refaz e verifica pelo teclado", async ({ page }) => {
+  await page.goto("/");
+  const editor = page.getByRole("textbox", {name: "Editor CSS"});
+  await editor.fill(".square { width: 120px; }");
+  await expect(editor.getByText("width", {exact:true})).toHaveCSS("color", "rgb(196, 181, 253)");
+  await editor.press("Control+Enter");
+  await expect(page.getByRole("status")).toContainText("Confira");
+  await editor.press("End");
+  await editor.press("x");
+  await expect(page.getByRole("status")).toBeEmpty();
+  await editor.press("Control+z");
+  await expect(editor).toHaveText(".square { width: 120px; }", {useInnerText:true});
+  await editor.press("Control+Shift+KeyZ");
+  await expect(editor).toContainText("}x");
+  await editor.fill(exercises[0].solutionCss);
+  await editor.press("Control+Enter");
+  await expect(page.getByRole("heading")).toContainText("Retângulo");
+  await expect(editor).toContainText(".rectangle");
+});

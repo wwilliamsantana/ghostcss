@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { exercises } from "../features/challenges/catalog";
 import { matches, renderCode } from "../features/validation/geometry";
@@ -37,6 +37,10 @@ export default function Home() {
     document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [open]);
+  const editDraft = useCallback((value: string) => {
+    edit(value);
+    feedback("");
+  }, [edit, feedback]);
   function verify() {
     const doc = frame.current?.contentDocument;
     if (!doc?.getElementById("user-style")) return feedback("O preview está carregando.");
@@ -53,9 +57,15 @@ export default function Home() {
     <button ref={trigger} className="hamb" aria-label="Menu de desafios" aria-expanded={open} aria-controls="levels" onClick={() => { if (pinned.current) close(); else { pinned.current = true; menu(true); } }}>☰</button>
     <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i === 1 && !unlocked} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
     <button onClick={() => { feedback(ex.hints[0]); close(); trigger.current?.focus(); }}>Mostrar dica</button>
-    <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { edit(ex.starterCss); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Esc fecha o menu.</small></nav></div>
+    <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { edit(ex.starterCss); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Ctrl/⌘ + Enter verifica. Ctrl/⌘ + Z desfaz. Esc fecha o menu.</small></nav></div>
     <h1>{title}</h1><span className="count">{level+1} / {exercises.length}</span><progress aria-label="Posição na trilha" value={level+1} max={exercises.length}/><button className="verify" onClick={verify}>Verificar</button></header>
-    <div className="split"><section><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
-    <Editor key={level+"-"+revision} initial={code} edit={edit}/></section>
+    <div className="split"><section onKeyDownCapture={event => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) verify();
+      }
+    }}><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
+    <Editor key={level+"-"+revision} initial={code} edit={editDraft}/></section>
     <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><div className="stage" style={ex.viewport}><iframe key={level} title="Resultado do CSS" sandbox="allow-same-origin" srcDoc={source} ref={frame} onLoad={() => { const d=frame.current?.contentDocument; if(d) renderCode(d,ex,code); }}/><div className="target" style={{width:ex.width,height:ex.height}}/></div><output aria-live="polite">{message}</output></div></section></div></main>;
 }
