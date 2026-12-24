@@ -16,3 +16,4 @@ A forma precisa estar visível, com preenchimento integral, quatro cantos retos 
 
 As fixtures em e2e/geometry.spec.ts exercitam o botão Verificar com notações equivalentes e variações independentes. Os testes de integração existentes cobrem também invisibilidade, cor alternativa, CSS inicial e continuidade do Retângulo.
 GHOST-007 associa cada verificação à versão do rascunho. Editar, trocar ou restaurar o exercício cancela a medição ou o avanço pendente. A aprovação registra o ID uma vez por sessão e mostra confirmação por 450 ms antes do avanço.
+GHOST-008 mantém a sessão em Zustand e salva IDs estáveis, rascunhos e versão do catálogo em ghostcss:v1. Zod valida a leitura após a hidratação. A edição salva após 250 ms, ao sair da página e nas trocas de nível. Dados inválidos retomam o primeiro exercício. Falhas de armazenamento mantêm a sessão em memória e exibem aviso.
