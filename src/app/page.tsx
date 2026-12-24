@@ -86,7 +86,7 @@ export default function Home() {
         setPhase("passed");
         session.complete(ex.id);
         if (level + 1 === exercises.length) {
-          feedback("Parabéns! Você concluiu os dez exercícios.");
+          feedback("Parabéns! Você concluiu os " + exercises.length + " exercícios.");
           return;
         }
         feedback(ex.order === 1 ? "Quadrado concluído!" : ex.title + ": concluído!");

@@ -18,7 +18,7 @@ function applyDraft(doc: Document | null | undefined, challenge: Challenge, code
 }
 
 export default function Preview({ challenge, code, frame, reference }: Props) {
-  const [outlines, setOutlines] = useState<{left:number;top:number;width:number;height:number;borderRadius:string}[]>([]);
+  const [outlines, setOutlines] = useState<{left:number;top:number;width:number;height:number;borderRadius:string;transform:string}[]>([]);
   useEffect(() => {
     const timer = setTimeout(() => applyDraft(frame.current?.contentDocument, challenge, code), 150);
     return () => clearTimeout(timer);
@@ -49,10 +49,15 @@ export default function Preview({ challenge, code, frame, reference }: Props) {
             if (!doc || !renderCode(doc, challenge, challenge.solutionCss)) return;
             setOutlines(Array.from(doc.body.querySelectorAll("*"), el => {
               const {x:left,y:top,width,height} = el.getBoundingClientRect();
-              return {left,top,width,height,borderRadius:doc.defaultView!.getComputedStyle(el).borderRadius};
+              const style = doc.defaultView!.getComputedStyle(el);
+              if (challenge.id === "diamond") return {
+                left:(challenge.viewport.width-challenge.width)/2,top:(challenge.viewport.height-challenge.height)/2,
+                width:challenge.width,height:challenge.height,borderRadius:style.borderRadius,transform:style.transform,
+              };
+              return {left,top,width,height,borderRadius:style.borderRadius,transform:"none"};
             }));
           }}/>
-        {outlines.map((box,i) => <div key={i} className="target" aria-hidden="true" style={{...box,transform:"none"}}/>)}
+        {outlines.map((box,i) => <div key={i} className="target" aria-hidden="true" style={box}/>)}
       </> : <div className="target" aria-hidden="true" style={{ width: challenge.width, height: challenge.height }} />}
     </div>
   );
