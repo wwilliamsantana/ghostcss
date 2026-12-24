@@ -1,9 +1,10 @@
 import type { Challenge } from "../challenges/schema";
 // Reconstrói somente regras da forma e propriedades locais dos dois exercícios.
 export function renderCode(doc: Document, exercise: Challenge, code: string, verify = false) {
+  if (code.length > 20000) return false;
   const sheet = new CSSStyleSheet();
   const clean = code.replace(/\/\*[\s\S]*?\*\//g, "");
-  if (clean.length > 20000 || /[@\\]|url\s*\(|image-set\s*\(/i.test(clean)) return false;
+  if (/[@\\]|url\s*\(|image-set\s*\(/i.test(clean)) return false;
   sheet.replaceSync(clean);
   let css = "";
   const allowed = /^(width|height|inline-size|block-size|background(-[a-z-]+)?|padding(-left|-right|-top|-bottom)?|border(-((top|bottom)-(left|right)-)?radius)?|margin(-left|-right|-top|-bottom)?|transform|opacity|display|visibility|box-sizing)$/;

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Preview from "../components/preview/Preview";
 import dynamic from "next/dynamic";
 import { exercises } from "../features/challenges/catalog";
 import { matches, renderCode } from "../features/validation/geometry";
@@ -25,13 +26,6 @@ export default function Home() {
     setLevel(index); edit(drafts.current[index]); feedback(""); close(); trigger.current?.focus();
   }
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      const doc = frame.current?.contentDocument;
-      if (doc && !renderCode(doc, ex, code)) doc.getElementById("user-style")?.replaceChildren();
-    }, 150);
-    return () => clearTimeout(timeout);
-  }, [code, ex]);
-  useEffect(() => {
     function outside(e: PointerEvent) { if (!nav.current?.contains(e.target as Node)) close(); }
     function escape(e: KeyboardEvent) { if (open && e.key === "Escape") { close(); trigger.current?.focus(); } }
     document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
@@ -50,7 +44,6 @@ export default function Home() {
     else feedback("Parabéns! Você concluiu os dois exercícios.");
   }
   const title = "0" + (level + 1) + " · " + ex.title;
-  const source = '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>html,body{margin:0;height:100%;overflow:hidden}body{display:grid;place-items:center}</style><style id="user-style"></style>' + ex.html;
   return <main><header><div ref={nav} className="nav" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
     onPointerEnter={e => { clearTimeout(timer.current); if (e.pointerType === "mouse") menu(true); }}
     onPointerLeave={e => { if (e.pointerType === "mouse" && !pinned.current) timer.current = setTimeout(close, 180); }}>
@@ -67,5 +60,5 @@ export default function Home() {
       }
     }}><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
     <Editor key={level+"-"+revision} initial={code} edit={editDraft}/></section>
-    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><div className="stage" style={ex.viewport}><iframe key={level} title="Resultado do CSS" sandbox="allow-same-origin" srcDoc={source} ref={frame} onLoad={() => { const d=frame.current?.contentDocument; if(d) renderCode(d,ex,code); }}/><div className="target" style={{width:ex.width,height:ex.height}}/></div><output aria-live="polite">{message}</output></div></section></div></main>;
+    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><Preview key={ex.id} challenge={ex} code={code} frame={frame}/><output aria-live="polite">{message}</output></div></section></div></main>;
 }
