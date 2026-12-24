@@ -12,3 +12,4 @@ O catálogo está em src/features/challenges/catalog.ts. Seus testes verificam o
 No editor, Ctrl+Enter (⌘+Enter no macOS) verifica o exercício. Ctrl/⌘+Z desfaz a edição e Ctrl/⌘+Shift+Z refaz.
 A suíte e2e/preview.spec.ts cobre o isolamento e o alinhamento do preview dos dois exercícios em escalas de 100% e 75%.
 Para verificar somente a prova de conceito do Quadrado básico, execute `npm run test:e2e -- e2e/geometry.spec.ts`.
+Após uma aprovação, o próximo exercício abre automaticamente. Editar durante a confirmação mantém o exercício aberto. Em falha, o CSS continua disponível para correção.

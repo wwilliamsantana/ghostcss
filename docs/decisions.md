@@ -15,3 +15,4 @@ Adotamos medição local do elemento renderizado no iframe para as duas caixas d
 A forma precisa estar visível, com preenchimento integral, quatro cantos retos e quatro bordas de largura zero. Uma translação é julgada pela posição final. A estratégia cobre caixas simples com a classe do exercício e propriedades admitidas pelo piloto. Outras transformações e composições exigem critérios próprios. O resultado é binário, sem pontuação por pixels ou serviço de captura.
 
 As fixtures em e2e/geometry.spec.ts exercitam o botão Verificar com notações equivalentes e variações independentes. Os testes de integração existentes cobrem também invisibilidade, cor alternativa, CSS inicial e continuidade do Retângulo.
+GHOST-007 associa cada verificação à versão do rascunho. Editar, trocar ou restaurar o exercício cancela a medição ou o avanço pendente. A aprovação registra o ID uma vez por sessão e mostra confirmação por 450 ms antes do avanço.

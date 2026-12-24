@@ -8,11 +8,20 @@ const Editor = dynamic(() => import("../components/Editor"), { ssr: false });
 
 export default function Home() {
   const [level, setLevel] = useState(0);
-  const [unlocked, unlock] = useState(false);
+  const [completed, setCompleted] = useState<ReadonlySet<string>>(() => new Set());
   const ex = exercises[level];
   const drafts = useRef(exercises.map(item => item.starterCss));
   const [code, edit] = useState<string>(() => exercises[0].starterCss);
   const [revision, resetEditor] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "editing" | "validating" | "passed" | "failed" | "error">("idle");
+  const version = useRef(0);
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const invalidate = useCallback(() => {
+    version.current++;
+    if (pending.current !== null) clearTimeout(pending.current);
+    pending.current = null;
+  }, []);
+  useEffect(() => invalidate, [invalidate]);
   const [message, feedback] = useState("");
   const [open, menu] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -22,6 +31,7 @@ export default function Home() {
   const pinned = useRef(false);
   const close = () => { clearTimeout(timer.current); menu(false); pinned.current = false; };
   function select(index: number) {
+    invalidate(); setPhase("idle");
     drafts.current[level] = code;
     setLevel(index); edit(drafts.current[index]); feedback(""); close(); trigger.current?.focus();
   }
@@ -32,26 +42,62 @@ export default function Home() {
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
   }, [open]);
   const editDraft = useCallback((value: string) => {
+    invalidate(); setPhase("editing");
     edit(value);
     feedback("");
-  }, [edit, feedback]);
+  }, [edit, feedback, invalidate, setPhase]);
   function verify() {
-    const doc = frame.current?.contentDocument;
-    if (!doc?.getElementById("user-style")) return feedback("O preview está carregando.");
-    if (!renderCode(doc, ex, code, true)) return feedback("Use o seletor fornecido e propriedades locais de tamanho, cor e forma.");
-    if (!matches(doc, ex)) return feedback("Confira as dimensões, a cor e a posição em relação ao alvo.");
-    if (!level) { unlock(true); select(1); feedback("Quadrado concluído. Agora crie o retângulo."); }
-    else feedback("Parabéns! Você concluiu os dois exercícios.");
+    if (pending.current !== null) return;
+    const request = version.current;
+    setPhase("validating");
+    feedback("Verificando o resultado…");
+    pending.current = setTimeout(() => {
+      if (request !== version.current) return;
+      pending.current = null;
+      try {
+        const doc = frame.current?.contentDocument;
+        if (!doc?.getElementById("user-style")) {
+          setPhase("error");
+          feedback("O preview está indisponível. Tente verificar novamente.");
+          return;
+        }
+        if (!renderCode(doc, ex, code, true)) {
+          setPhase("failed");
+          feedback("Use o seletor fornecido e propriedades locais de tamanho, cor e forma.");
+          return;
+        }
+        if (!matches(doc, ex)) {
+          setPhase("failed");
+          feedback("Confira as dimensões, a cor e a posição em relação ao alvo.");
+          return;
+        }
+        setPhase("passed");
+        setCompleted(previous => previous.has(ex.id) ? previous : new Set(previous).add(ex.id));
+        if (level + 1 === exercises.length) {
+          feedback("Parabéns! Você concluiu os dois exercícios.");
+          return;
+        }
+        feedback("Quadrado concluído!");
+        pending.current = setTimeout(() => {
+          if (request !== version.current) return;
+          select(level + 1);
+          feedback("Quadrado concluído. Agora crie o retângulo.");
+        }, 450);
+      } catch {
+        setPhase("error");
+        feedback("Falha ao medir o preview. Seu CSS foi preservado. Tente novamente.");
+      }
+    }, 32);
   }
   const title = "0" + (level + 1) + " · " + ex.title;
   return <main><header><div ref={nav} className="nav" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
     onPointerEnter={e => { clearTimeout(timer.current); if (e.pointerType === "mouse") menu(true); }}
     onPointerLeave={e => { if (e.pointerType === "mouse" && !pinned.current) timer.current = setTimeout(close, 180); }}>
     <button ref={trigger} className="hamb" aria-label="Menu de desafios" aria-expanded={open} aria-controls="levels" onClick={() => { if (pinned.current) close(); else { pinned.current = true; menu(true); } }}>☰</button>
-    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i === 1 && !unlocked} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
+    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i > 0 && !completed.has(exercises[i-1].id)} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
     <button onClick={() => { feedback(ex.hints[0]); close(); trigger.current?.focus(); }}>Mostrar dica</button>
-    <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { edit(ex.starterCss); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Ctrl/⌘ + Enter verifica. Ctrl/⌘ + Z desfaz. Esc fecha o menu.</small></nav></div>
-    <h1>{title}</h1><span className="count">{level+1} / {exercises.length}</span><progress aria-label="Posição na trilha" value={level+1} max={exercises.length}/><button className="verify" onClick={verify}>Verificar</button></header>
+    <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { invalidate(); setPhase("idle"); edit(ex.starterCss); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Ctrl/⌘ + Enter verifica. Ctrl/⌘ + Z desfaz. Esc fecha o menu.</small></nav></div>
+    <h1>{title}</h1><span className="count">{level+1} / {exercises.length}</span><progress aria-label="Posição na trilha" value={level+1} max={exercises.length}/><button className="verify" disabled={phase === "validating" || (phase === "passed" && level + 1 < exercises.length)} onClick={verify}>{phase === "validating" ? "Verificando…" : "Verificar"}</button></header>
     <div className="split"><section onKeyDownCapture={event => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();
@@ -60,5 +106,5 @@ export default function Home() {
       }
     }}><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
     <Editor key={level+"-"+revision} initial={code} edit={editDraft}/></section>
-    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><Preview key={ex.id} challenge={ex} code={code} frame={frame}/><output aria-live="polite">{message}</output></div></section></div></main>;
+    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><Preview key={ex.id} challenge={ex} code={code} frame={frame}/><output data-state={phase} aria-live="polite">{message}</output></div></section></div></main>;
 }

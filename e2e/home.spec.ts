@@ -54,6 +54,7 @@ test("valida a geometria e as soluções de referência do catálogo", async ({ 
   for (const exercise of exercises) {
     await editor.fill(exercise.solutionCss);
     await verify.click();
+      if (exercise.order === 1) await expect(page.getByRole("heading")).toContainText("Retângulo");
   }
   await expect(page.getByRole("status")).toContainText("concluiu");
 });

@@ -50,6 +50,7 @@ for (const viewport of [{ width: 1440, height: 810 }, { width: 375, height: 667 
           expect(frameBox.y + rect.bottom * sy).toBeCloseTo(outline.y + outline.height, 1);
         }
         await button.click();
+      if (exercise.order === 1) await expect(page.getByRole("heading")).toContainText("Retângulo");
       }
       await expect(page.getByRole("status")).toContainText("concluiu");
       expect(requests).toEqual([]);
