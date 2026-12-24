@@ -9,8 +9,8 @@ export function renderCode(doc: Document, exercise: Challenge, code: string, ver
   let css = "";
   const allowed = /^(width|height|inline-size|block-size|aspect-ratio|background(-[a-z-]+)?|padding(-left|-right|-top|-bottom)?|border(-((top|bottom)-(left|right)-)?radius|-(top|right|bottom|left)-(color|width|style))?|margin(-left|-right|-top|-bottom)?|transform|opacity|display|visibility|box-sizing)$/;
   for (const rule of sheet.cssRules) {
-    if (!(rule instanceof CSSStyleRule) || rule.selectorText !== exercise.selector || rule.cssRules.length) return false;
-    if (verify && Array.from(rule.style).some(property => !allowed.test(property))) return false;
+    if (!(rule instanceof CSSStyleRule) || ![exercise.selector, ...exercise.childSelectors].includes(rule.selectorText) || rule.cssRules.length) return false;
+    if (verify && Array.from(rule.style).some(property => !allowed.test(property) && !(exercise.useReference && /^(border-image(-[a-z-]+)?|place-items|gap|row-gap|column-gap|flex(-[a-z-]+)?|justify-content|align-(items|content|self)|justify-items|box-shadow|color|font(-[a-z-]+)?|line-height|text-align|letter-spacing)$/.test(property)))) return false;
     css += rule.cssText;
   }
   const style = doc.getElementById("user-style");
@@ -19,7 +19,43 @@ export function renderCode(doc: Document, exercise: Challenge, code: string, ver
   return true;
 }
 
-export function matches(doc: Document, exercise: Challenge) {
+function matchesReference(doc: Document, ref: Document, tolerance: number) {
+  const actual = doc.body.querySelectorAll("*");
+  const expected = ref.body.querySelectorAll("*");
+  if (!actual.length || actual.length !== expected.length) return false;
+  const paint = ["background-color","background-image","background-clip","border-image-source","box-shadow","opacity","visibility"];
+  for (const side of ["top","right","bottom","left"]) {
+    for (const part of ["width","style","color"]) paint.push("border-" + side + "-" + part);
+  }
+  return Array.from(expected).every((target,i) => {
+    const node = actual[i];
+    const a = node.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const style = doc.defaultView!.getComputedStyle(node), goal = ref.defaultView!.getComputedStyle(target);
+    if ((["x","y","width","height"] as const).some(key => Math.abs(a[key] - b[key]) > tolerance)) return false;
+    const properties = node.textContent?.trim() && !node.children.length
+      ? [...paint,"color","font-size","font-weight","font-family","line-height","letter-spacing"] : paint;
+    if (!properties.every(key => {
+      if (key.endsWith("-color") && key.startsWith("border-") && goal.getPropertyValue(key.replace("color","width")) === "0px") return true;
+      return style.getPropertyValue(key) === goal.getPropertyValue(key);
+    })) return false;
+    if (style.transform !== "none") return false;
+    return ["top-left","top-right","bottom-left","bottom-right"].every(corner => {
+      const property = "border-" + corner + "-radius";
+      function radii(value: string, rect: DOMRect) {
+        const [x,y=x] = value.split(" ");
+        return [x,y].map((v,index) => {
+          const size = index ? rect.height : rect.width;
+          return Math.min(size / 2, parseFloat(v) * (v.endsWith("%") ? size / 100 : 1));
+        });
+      }
+      const want = radii(goal.getPropertyValue(property), b);
+      return radii(style.getPropertyValue(property), a).every((n,j) => Math.abs(n-want[j]) < 0.01);
+    });
+  });
+}
+
+export function matches(doc: Document, exercise: Challenge, reference?: Document | null) {
+  if (exercise.useReference) return !!reference && matchesReference(doc, reference, exercise.validation.tolerance);
   const el = doc.querySelector(exercise.selector);
   if (!el || !doc.defaultView || doc.body.childElementCount !== 1 || el.parentElement !== doc.body || el.childElementCount) return false;
   const rect = el.getBoundingClientRect();

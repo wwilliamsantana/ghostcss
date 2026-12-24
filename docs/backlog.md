@@ -7,3 +7,4 @@ GHOST-005 em revisão com isolamento e alinhamento dos dois exercícios cobertos
 GHOST-006 em revisão com fixtures de equivalência, tolerância, cor, forma e posição.
 GHOST-007 em revisão com feedback, cancelamento e recuperação de erro técnico.
 GHOST-008 em revisão com hidratação, persistência local e revisão de exercícios.
+GHOST-009 em revisão com dez níveis, soluções e testes de desbloqueio.

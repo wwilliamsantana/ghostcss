@@ -7,7 +7,7 @@ Com Node.js 24 e npm, execute `npm ci` e `npm run dev`. Abra http://localhost:30
 Execute `npm run lint`, `npm run typecheck`, `npm test` e `npm run build` para verificar a base. Para o teste de navegador, execute `npx playwright install chromium` uma vez e depois `npm run test:e2e`.
 
 A imagem aprovada está em [docs/design/reference.webp](docs/design/reference.webp). Consulte [as decisões](docs/decisions.md) e [o backlog](docs/backlog.md).
-O piloto inclui Quadrado básico e Retângulo. Edite a classe indicada, compare com o alvo e use Verificar. O menu permite revisar exercícios desbloqueados.
+A trilha inclui dez exercícios, de Quadrado básico a Caixa centralizada. Edite a classe indicada, compare com o alvo e use Verificar. O menu permite revisar exercícios desbloqueados.
 O catálogo está em src/features/challenges/catalog.ts. Seus testes verificam o contrato de publicação e executam as soluções de referência no navegador.
 No editor, Ctrl+Enter (⌘+Enter no macOS) verifica o exercício. Ctrl/⌘+Z desfaz a edição e Ctrl/⌘+Shift+Z refaz.
 A suíte e2e/preview.spec.ts cobre o isolamento e o alinhamento do preview dos dois exercícios em escalas de 100% e 75%.

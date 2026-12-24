@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { exercises } from "../features/challenges/catalog";
 import { catalogSchema } from "../features/challenges/schema";
 
-test("publica os dois exercícios com o contrato do piloto", () => {
-  expect(exercises.map(item => item.id)).toEqual(["square", "rectangle"]);
+test("publica dez exercícios com o contrato do piloto", () => {
+  expect(exercises.map(item => item.id)).toEqual(["square", "rectangle", "circle", "rounded", "frame", "padded", "pair", "button", "card", "center"]);
   expect(exercises[0]).toMatchObject({
     html: '<div class="square"></div>', starterCss: ".square {\n  \n}",
     width: 120, height: 120, color: "#8B5CF6",

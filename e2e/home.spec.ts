@@ -21,7 +21,7 @@ test("layout, menu, soluções e avanço", async ({ page }) => {
   await editor.fill(".square {width:120px;height:120px;background-color:#8b5cf6}");
   await verify.click(); await expect(page.getByRole("heading")).toHaveText("02 · Retângulo");
   await editor.fill(".rectangle {width:180px;height:96px;background:#38bdf8}");
-  await verify.click(); await expect(page.getByRole("status")).toContainText("concluiu");
+  await verify.click(); await expect(page.getByRole("heading")).toContainText("Círculo");
   await page.setViewportSize({width:375,height:667});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
   expect(await page.locator("section").last().evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(300);
@@ -54,7 +54,7 @@ test("valida a geometria e as soluções de referência do catálogo", async ({ 
   for (const exercise of exercises) {
     await editor.fill(exercise.solutionCss);
     await verify.click();
-      if (exercise.order === 1) await expect(page.getByRole("heading")).toContainText("Retângulo");
+      if (exercise.order < exercises.length) await expect(page.getByRole("heading")).toContainText(exercises[exercise.order].title);
   }
   await expect(page.getByRole("status")).toContainText("concluiu");
 });

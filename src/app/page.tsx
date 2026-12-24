@@ -36,6 +36,7 @@ export default function Home() {
   const [message, feedback] = useState("");
   const [open, menu] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
+  const reference = useRef<HTMLIFrameElement>(null);
   const nav = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -77,7 +78,7 @@ export default function Home() {
           feedback("Use o seletor fornecido e propriedades locais de tamanho, cor e forma.");
           return;
         }
-        if (!matches(doc, ex)) {
+        if (!matches(doc, ex, reference.current?.contentDocument)) {
           setPhase("failed");
           feedback("Confira as dimensões, a cor e a posição em relação ao alvo.");
           return;
@@ -85,14 +86,14 @@ export default function Home() {
         setPhase("passed");
         session.complete(ex.id);
         if (level + 1 === exercises.length) {
-          feedback("Parabéns! Você concluiu os dois exercícios.");
+          feedback("Parabéns! Você concluiu os dez exercícios.");
           return;
         }
-        feedback("Quadrado concluído!");
+        feedback(ex.order === 1 ? "Quadrado concluído!" : ex.title + ": concluído!");
         pending.current = setTimeout(() => {
           if (request !== version.current) return;
           select(level + 1);
-          feedback("Quadrado concluído. Agora crie o retângulo.");
+          feedback((ex.order === 1 ? "Quadrado concluído." : ex.title + ": concluído.") + " Próximo desafio: " + exercises[level + 1].title);
         }, 450);
       } catch {
         setPhase("error");
@@ -100,12 +101,12 @@ export default function Home() {
       }
     }, 32);
   }
-  const title = "0" + (level + 1) + " · " + ex.title;
+  const title = String(ex.order).padStart(2, "0") + " · " + ex.title;
   return <main><header><div ref={nav} className="nav" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
     onPointerEnter={e => { clearTimeout(timer.current); if (e.pointerType === "mouse") menu(true); }}
     onPointerLeave={e => { if (e.pointerType === "mouse" && !pinned.current) timer.current = setTimeout(close, 180); }}>
     <button ref={trigger} className="hamb" aria-label="Menu de desafios" aria-expanded={open} aria-controls="levels" onClick={() => { if (pinned.current) close(); else { pinned.current = true; menu(true); } }}>☰</button>
-    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i > 0 && !progress.completed.includes(exercises[i-1].id)} onClick={() => select(i)}>0{i+1} · {item.title}</button>)}
+    <nav id="levels" aria-label="Trilha de exercícios" hidden={!open}><strong>Trilha de exercícios</strong>{exercises.map((item,i) => <button key={item.id} aria-current={level === i ? "step" : undefined} disabled={i > 0 && !progress.completed.includes(exercises[i-1].id)} onClick={() => select(i)}>{String(item.order).padStart(2,"0")} · {item.title}</button>)}
     <button onClick={() => { feedback(ex.hints[0]); close(); trigger.current?.focus(); }}>Mostrar dica</button>
     <button onClick={() => { if (code === ex.starterCss || confirm("Restaurar o CSS inicial deste exercício?")) { invalidate(); setPhase("idle"); edit(ex.starterCss); session.flush(); resetEditor(n => n+1); feedback(""); } close(); trigger.current?.focus(); }}>Reiniciar exercício</button>
     <button onClick={() => { if (confirm("Apagar todos os rascunhos e o progresso deste navegador?")) { invalidate(); session.reset(); resetEditor(n => n + 1); setPhase("idle"); feedback(""); } close(); trigger.current?.focus(); }}>Apagar todo o progresso</button><small>GhostCSS · Pratique CSS preenchendo o alvo. Ctrl/⌘ + Enter verifica. Ctrl/⌘ + Z desfaz. Esc fecha o menu.</small></nav></div>
@@ -118,5 +119,5 @@ export default function Home() {
       }
     }}><div className="bar"><code>style.css</code><span>{ex.specs[0].value}</span><span><i style={{background:ex.color}}/>{ex.specs[1].value}</span></div>
     {ready && <Editor key={level+"-"+revision} initial={code} edit={editDraft}/>}</section>
-    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas"><Preview key={ex.id} challenge={ex} code={code} frame={frame}/><output data-state={phase} aria-live="polite">{[message, storageError && "Armazenamento indisponível. Alterações mantidas nesta página."].filter(Boolean).join(" ")}</output></div></section></div></main>;
+    <section><div className="bar"><span>Resultado</span><span>Contorno tracejado = alvo</span></div><div className="canvas">{ex.specs[2] && <p className="brief">{ex.specs[2].value}</p>}<Preview key={ex.id} challenge={ex} code={code} frame={frame} reference={reference}/><output data-state={phase} aria-live="polite">{[message, storageError && "Armazenamento indisponível. Alterações mantidas nesta página."].filter(Boolean).join(" ")}</output></div></section></div></main>;
 }

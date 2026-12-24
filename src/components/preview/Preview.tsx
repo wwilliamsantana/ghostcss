@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import type { Challenge } from "../../features/challenges/schema";
 import { renderCode } from "../../features/validation/geometry";
 
 type Props = {
   challenge: Challenge;
   code: string;
+  reference: RefObject<HTMLIFrameElement | null>;
   frame: RefObject<HTMLIFrameElement | null>;
 };
 
@@ -16,7 +17,8 @@ function applyDraft(doc: Document | null | undefined, challenge: Challenge, code
   }
 }
 
-export default function Preview({ challenge, code, frame }: Props) {
+export default function Preview({ challenge, code, frame, reference }: Props) {
+  const [outlines, setOutlines] = useState<{left:number;top:number;width:number;height:number;borderRadius:string}[]>([]);
   useEffect(() => {
     const timer = setTimeout(() => applyDraft(frame.current?.contentDocument, challenge, code), 150);
     return () => clearTimeout(timer);
@@ -39,7 +41,19 @@ export default function Preview({ challenge, code, frame }: Props) {
         ref={frame}
         onLoad={event => applyDraft(event.currentTarget.contentDocument, challenge, code)}
       />
-      <div className="target" aria-hidden="true" style={{ width: challenge.width, height: challenge.height }} />
+      {challenge.useReference ? <>
+        <iframe ref={reference} title="Referência de medição" aria-hidden="true" tabIndex={-1}
+          style={{opacity:0,pointerEvents:"none"}} sandbox="allow-same-origin" srcDoc={source}
+          onLoad={event => {
+            const doc = event.currentTarget.contentDocument;
+            if (!doc || !renderCode(doc, challenge, challenge.solutionCss)) return;
+            setOutlines(Array.from(doc.body.querySelectorAll("*"), el => {
+              const {x:left,y:top,width,height} = el.getBoundingClientRect();
+              return {left,top,width,height,borderRadius:doc.defaultView!.getComputedStyle(el).borderRadius};
+            }));
+          }}/>
+        {outlines.map((box,i) => <div key={i} className="target" aria-hidden="true" style={{...box,transform:"none"}}/>)}
+      </> : <div className="target" aria-hidden="true" style={{ width: challenge.width, height: challenge.height }} />}
     </div>
   );
 }

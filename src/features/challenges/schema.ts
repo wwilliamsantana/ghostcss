@@ -10,6 +10,8 @@ const challenge = z.strictObject({
   concepts: z.array(text).min(1),
   html: text,
   selector: z.string().regex(/^\.[a-z][a-z0-9-]*$/),
+  childSelectors: z.array(z.string().regex(/^\.[a-z][a-z0-9-]*$/)).default([]),
+  useReference: z.boolean().default(false),
   starterCss: z.string().min(1),
   solutionCss: text,
   viewport: z.object({ width: dimension, height: dimension }),
