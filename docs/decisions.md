@@ -7,3 +7,11 @@ O piloto usa dois exercícios, um viewport lógico de 240 × 160 e comparação 
 GHOST-003 centraliza os dois desafios em src/features/challenges. O schema Zod valida cada publicação. O piloto gera HTML, solução e especificações a partir dos parâmetros das duas formas. A geometria usa a tolerância do desafio em CSS px.
 GHOST-004 usa o histórico nativo do CodeMirror por exercício. O atalho de verificação usa o mesmo fluxo do botão e a primeira edição limpa o feedback anterior. Tab continua disponível para navegar pela interface.
 GHOST-005 coloca iframe e contorno no mesmo viewport lógico. O documento usa modo padrão, CSP e fonte fixa. O CSS editável entra por textContent. A suíte de navegador mede as quatro bordas após aplicar escala ao viewport e observa requisições externas.
+
+## GHOST-006 — Quadrado básico
+
+Adotamos medição local do elemento renderizado no iframe para as duas caixas do piloto. O catálogo fornece dimensões, cor e tolerância. A aprovação exige largura, altura e centro dentro de 1 CSS px do alvo em cada eixo, limites inclusivos. O navegador converte as cores para RGBA sRGB de 8 bits em uma amostra de cor de 1 px. Os quatro canais devem coincidir.
+
+A forma precisa estar visível, com preenchimento integral, quatro cantos retos e quatro bordas de largura zero. Uma translação é julgada pela posição final. A estratégia cobre caixas simples com a classe do exercício e propriedades admitidas pelo piloto. Outras transformações e composições exigem critérios próprios. O resultado é binário, sem pontuação por pixels ou serviço de captura.
+
+As fixtures em e2e/geometry.spec.ts exercitam o botão Verificar com notações equivalentes e variações independentes. Os testes de integração existentes cobrem também invisibilidade, cor alternativa, CSS inicial e continuidade do Retângulo.
