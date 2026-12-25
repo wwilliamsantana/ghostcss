@@ -10,3 +10,4 @@ GHOST-008 em revisão com hidratação, persistência local e revisão de exerc�
 GHOST-009 em revisão com dez níveis, soluções e testes de desbloqueio.
 GHOST-010 em revisão com 20 níveis e testes da progressão completa.
 GHOST-011 em revisão com teclado, toque emulado, isolamento e regressão visual.
+GHOST-012 em revisão com guia de jogo, trilha completa, capturas reais e instruções de desenvolvimento e produção.
