@@ -14,3 +14,4 @@ A suíte e2e/preview.spec.ts cobre o isolamento e o alinhamento do preview dos d
 Para verificar somente a prova de conceito do Quadrado básico, execute `npm run test:e2e -- e2e/geometry.spec.ts`.
 Após uma aprovação, o próximo exercício abre automaticamente. Editar durante a confirmação mantém o exercício aberto. Em falha, o CSS continua disponível para correção.
 Os rascunhos e níveis concluídos são salvos neste navegador. Use o menu para revisar um nível, restaurar seu CSS inicial ou apagar todo o progresso.
+Os testes de QA cobrem teclado, toque emulado, isolamento e capturas de regressão visual em Chromium no Windows.

@@ -26,6 +26,7 @@ for (const viewport of [{ width: 1440, height: 810 }, { width: 375, height: 667 
         await expect(shape).toHaveCSS("width", exercise.width + "px");
         for (const draft of [
           "button { color: red }",
+          '@import "https://asset.invalid/theme.css";' + exercise.solutionCss,
           exercise.selector + " { background-image: url(https://asset.invalid/preview.png) }",
         ]) {
           await editor.fill(draft);

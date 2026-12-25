@@ -9,3 +9,4 @@ GHOST-007 em revisão com feedback, cancelamento e recuperação de erro técnic
 GHOST-008 em revisão com hidratação, persistência local e revisão de exercícios.
 GHOST-009 em revisão com dez níveis, soluções e testes de desbloqueio.
 GHOST-010 em revisão com 20 níveis e testes da progressão completa.
+GHOST-011 em revisão com teclado, toque emulado, isolamento e regressão visual.

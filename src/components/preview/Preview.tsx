@@ -36,6 +36,7 @@ export default function Preview({ challenge, code, frame, reference }: Props) {
     <div className="stage" style={challenge.viewport}>
       <iframe
         title="Resultado do CSS"
+        tabIndex={-1}
         sandbox="allow-same-origin"
         srcDoc={source}
         ref={frame}
